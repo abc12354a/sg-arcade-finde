@@ -4,6 +4,8 @@
 
 .app-shell {
   min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }

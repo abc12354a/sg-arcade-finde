@@ -128,6 +128,7 @@
 }
 
 .rail-chain-group {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -195,6 +196,7 @@
 
 /* Right Detail Card */
 .status-detail-card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -327,6 +329,7 @@
 }
 
 .cab-row {
+  flex-shrink: 0;
   border: 1px solid var(--border);
   border-left: 3px solid var(--st, var(--border-strong));
   border-radius: var(--radius-sm);

@@ -5,6 +5,8 @@
 .browse-workspace {
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(380px, 460px) 1fr;
 }
@@ -14,6 +16,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   background: var(--bg);
   border-right: 1px solid var(--border);
 }
@@ -21,12 +24,19 @@
 /* Sticky Controls Panel */
 .browse-controls {
   flex-shrink: 0;
-  padding: 12px 14px 10px;
+  padding: 10px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.filter-bar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
 }
 
 /* Search + Locate primary row */
@@ -458,6 +468,7 @@
 }
 
 .feed-meta-bar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -471,6 +482,8 @@
 /* ---------- Arcade Card ---------- */
 .arcade-card {
   position: relative;
+  flex-shrink: 0;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -799,6 +812,10 @@
 }
 
 /* Leaflet Popup & Controls Theme Polish */
+.leaflet-container {
+  background: var(--bg-subtle) !important;
+  font-family: var(--font-sans) !important;
+}
 .leaflet-popup-content-wrapper {
   background: var(--surface) !important;
   color: var(--text) !important;

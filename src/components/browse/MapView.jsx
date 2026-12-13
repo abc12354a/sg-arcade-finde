@@ -3,13 +3,21 @@ import L from "leaflet";
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { CHAIN_COLORS } from "../../config/constants.js";
 
+// Official Singapore Land Authority OneMap basemaps — free, no API key required,
+// includes Singapore MRT stations/lines and native Day & Night themes.
 const TILE_URLS = {
-  light: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  light: "https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png",
+  dark: "https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png",
 };
 
 const TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
+  'Map data &copy; <a href="https://www.onemap.gov.sg/" target="_blank" rel="noreferrer">OneMap</a> · Singapore Land Authority';
+
+// Official OneMap Singapore coverage bounds (keeps users inside tiled region)
+const SG_BOUNDS = [
+  [1.144, 103.535],
+  [1.494, 104.502],
+];
 
 function makeArcadeIcon(chain, selected) {
   const color = CHAIN_COLORS[chain] || "#64748b";
@@ -41,7 +49,7 @@ function Recenter({ target, zoom, show }) {
     const el = map.getContainer();
     if (!el.clientWidth || !el.clientHeight) return;
     map.invalidateSize();
-    map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 14), { duration: 0.55 });
+    map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 15), { duration: 0.55 });
   }, [lat, lng, zoom, show, map]);
 
   return null;
@@ -91,11 +99,21 @@ export default function MapView({
     <div className="map-canvas">
       <MapContainer
         center={[center.lat, center.lng]}
-        zoom={userPos ? 13 : 11}
+        zoom={userPos ? 14 : 12}
+        minZoom={11}
+        maxZoom={19}
+        maxBounds={SG_BOUNDS}
+        maxBoundsViscosity={0.9}
         style={{ width: "100%", height: "100%" }}
         scrollWheelZoom
       >
-        <TileLayer key={theme} attribution={TILE_ATTRIBUTION} url={tileUrl} />
+        <TileLayer
+          key={theme}
+          attribution={TILE_ATTRIBUTION}
+          url={tileUrl}
+          minZoom={11}
+          maxZoom={19}
+        />
 
         <Recenter target={focusTarget} show={active} />
         <InvalidateOnShow show={active} />
@@ -107,7 +125,7 @@ export default function MapView({
             pathOptions={{
               color: "#4f46e5",
               fillColor: "#4f46e5",
-              fillOpacity: 0.08,
+              fillOpacity: 0.1,
               weight: 1.5,
               dashArray: "5 5",
             }}
