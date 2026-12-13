@@ -1,10 +1,8 @@
-import { IconList, IconPulse, IconShield, IconUser } from "./icons.jsx";
+import { IconMap, IconPulse, IconShield, IconUser } from "../ui/Icons.jsx";
 
-// Mobile-only bottom navigation (hidden >= 701px via CSS). "More" is not a
-// view — it opens the account/settings bottom sheet via onOpenMore.
 export default function TabBar({ view, isAdmin, onSelect, onOpenMore }) {
   const items = [
-    { key: "browse", label: "Browse", icon: IconList },
+    { key: "browse", label: "Explore", icon: IconMap },
     { key: "status", label: "Status", icon: IconPulse },
     ...(isAdmin ? [{ key: "admin", label: "Admin", icon: IconShield }] : []),
   ];
@@ -18,12 +16,12 @@ export default function TabBar({ view, isAdmin, onSelect, onOpenMore }) {
           className={`tab-item ${view === key ? "active" : ""}`}
           onClick={() => onSelect(key)}
         >
-          <Icon size={22} />
+          <Icon size={20} />
           <span>{label}</span>
         </button>
       ))}
       <button type="button" className="tab-item" onClick={onOpenMore}>
-        <IconUser size={22} />
+        <IconUser size={20} />
         <span>More</span>
       </button>
     </nav>

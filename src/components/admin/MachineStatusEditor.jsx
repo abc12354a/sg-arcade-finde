@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { deleteField, doc, setDoc } from "firebase/firestore";
-import { db } from "../firebase.js";
-import { GAMES, STATUS, STATUS_GAMES } from "../constants.js";
-import { groupCabs, todaySG } from "../utils/status.js";
-import { IconChevron } from "./icons.jsx";
+import { db } from "../../config/firebase.js";
+import { GAME_LABEL, STATUS, STATUS_GAMES } from "../../config/constants.js";
+import { groupCabs, todaySG } from "../../utils/status.js";
+import { IconArrowLeft, IconChevron, IconPlus } from "../ui/Icons.jsx";
+import StatusIcon from "../ui/StatusIcon.jsx";
 
-const GAME_LABELS = Object.fromEntries(GAMES.map((g) => [g.key, g.label]));
-
-// Stable per-cabinet row tag: entries sharing an id share a row; blank ids
-// get their own row, so retyping an id mid-edit never merges/splits rows
-// (which would drop input focus). _row never reaches Firestore — handleSave
-// rebuilds each cab from explicit fields.
+// Stable per-cabinet row tag so editing an ID never splits/merges rows mid-typing.
 function tagRows(cabs) {
   const out = [];
   groupCabs(cabs).forEach((g, gi) => {
@@ -19,7 +15,6 @@ function tagRows(cabs) {
   return out;
 }
 
-// Rows keyed by _row (stable), not by id — see tagRows.
 function rowsFromCabs(cabs) {
   const rows = [];
   const byRow = new Map();
@@ -35,9 +30,6 @@ function rowsFromCabs(cabs) {
   return rows;
 }
 
-// Deep-copy the arcade's machineStatus into editable form state, always with
-// both status-game keys present. Sides are "" for none (chunithm is
-// single-sided). Cabs are tagged into stable cabinet rows (see tagRows).
 function normalizeStatus(arcade) {
   const out = {};
   for (const g of STATUS_GAMES) {
@@ -59,22 +51,22 @@ function normalizeStatus(arcade) {
   return out;
 }
 
-// One cabinet row: single id input + per-side status icon toggles; expand for
-// per-side note/date editing, adding a missing side, or removal.
 function MseRow({ game, row, onUpdate, onRemove, onAddSide }) {
   const [open, setOpen] = useState(false);
   const twoSided = game === "maimai";
   const rowIdxs = row.entries.map((e) => e.idx);
+
   return (
     <div className={`mse-row${open ? " open" : ""}`}>
       <div className="mse-row-top">
         <input
-          className="mse-id-input"
+          className="field-input mse-id-input"
           value={row.entries[0].cab.id}
           onChange={(e) => onUpdate(rowIdxs, { id: e.target.value })}
           placeholder="A317"
           aria-label="Cabinet id"
         />
+
         <div className="mse-sides">
           {row.entries.map(({ cab, idx }) => (
             <span key={idx} className="mse-side">
@@ -88,12 +80,12 @@ function MseRow({ game, row, onUpdate, onRemove, onAddSide }) {
                   <button
                     key={s.key}
                     type="button"
-                    className={`mse-st s-${s.key}${cab.status === s.key ? " on" : ""}`}
+                    className={`mse-st-btn s-${s.key}${cab.status === s.key ? " on" : ""}`}
                     aria-pressed={cab.status === s.key}
                     title={s.label}
                     onClick={() => onUpdate([idx], { status: s.key })}
                   >
-                    <span aria-hidden="true">{s.emoji}</span>
+                    <StatusIcon status={s.key} size={15} />
                     <span className="sr-only">{s.short}</span>
                   </button>
                 ))}
@@ -101,16 +93,18 @@ function MseRow({ game, row, onUpdate, onRemove, onAddSide }) {
             </span>
           ))}
         </div>
+
         <button
           type="button"
-          className="mse-expand"
+          className="mse-expand-btn"
           aria-expanded={open}
-          aria-label="Toggle details"
+          aria-label="Toggle cabinet details"
           onClick={() => setOpen((o) => !o)}
         >
-          <IconChevron size={16} className="cab-chevron" />
+          <IconChevron size={16} />
         </button>
       </div>
+
       {open && (
         <div className="mse-row-detail">
           {row.entries.map(({ cab, idx }) => (
@@ -119,6 +113,7 @@ function MseRow({ game, row, onUpdate, onRemove, onAddSide }) {
               <label>
                 <span>Note</span>
                 <input
+                  className="field-input"
                   value={cab.note}
                   onChange={(e) => onUpdate([idx], { note: e.target.value })}
                   placeholder="e.g. 1P button 6 drops inputs"
@@ -128,36 +123,52 @@ function MseRow({ game, row, onUpdate, onRemove, onAddSide }) {
                 <span>Last reported</span>
                 <input
                   type="date"
+                  className="field-input mono"
                   value={cab.reportedAt || ""}
                   onChange={(e) => onUpdate([idx], { reportedAt: e.target.value })}
                 />
               </label>
-              <button type="button" className="clear-btn danger" onClick={() => onRemove([idx])}>
+              <button
+                type="button"
+                className="btn btn-sm btn-danger"
+                onClick={() => onRemove([idx])}
+              >
                 Remove side
               </button>
             </div>
           ))}
-          {twoSided &&
-            ["1P", "2P"]
-              .filter((s) => !row.entries.some((e) => e.cab.side === s))
-              .map((s) => (
-                <button key={s} type="button" className="clear-btn" onClick={() => onAddSide(row, s)}>
-                  + Add {s}
-                </button>
-              ))}
-          {row.entries.length > 1 && (
-            <button type="button" className="clear-btn danger" onClick={() => onRemove(rowIdxs)}>
-              Remove cabinet
-            </button>
-          )}
+
+          <div className="mse-detail-actions">
+            {twoSided &&
+              ["1P", "2P"]
+                .filter((s) => !row.entries.some((e) => e.cab.side === s))
+                .map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => onAddSide(row, s)}
+                  >
+                    <IconPlus size={13} />
+                    Add {s}
+                  </button>
+                ))}
+            {row.entries.length > 1 && (
+              <button
+                type="button"
+                className="btn btn-sm btn-danger"
+                onClick={() => onRemove(rowIdxs)}
+              >
+                Remove cabinet
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// Per-arcade machine status editor (opened from the admin table's "Status" action).
-// Saves only the machineStatus field with merge, so nothing else on the doc moves.
 export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
   const [form, setForm] = useState(() => normalizeStatus(arcade));
   const [busy, setBusy] = useState(false);
@@ -166,8 +177,6 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
   const setField = (game, key) => (e) =>
     setForm((f) => ({ ...f, [game]: { ...f[game], [key]: e.target.value } }));
 
-  // Patch one cab ([idx]) or a whole cabinet row (all its indices, e.g. when
-  // renaming the cabinet id).
   const updateCabs = (game, idxs, patch) =>
     setForm((f) => ({
       ...f,
@@ -177,8 +186,6 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
       },
     }));
 
-  // Add a whole cabinet: maimai gets both sides, chunithm a single entry.
-  // The fresh _row can't collide with existing rows.
   const addCab = (game) =>
     setForm((f) => {
       const row = `new-${Date.now()}`;
@@ -193,10 +200,12 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
   const removeCabs = (game, idxs) =>
     setForm((f) => ({
       ...f,
-      [game]: { ...f[game], cabs: f[game].cabs.filter((_, i) => !idxs.includes(i)) },
+      [game]: {
+        ...f[game],
+        cabs: f[game].cabs.filter((_, i) => !idxs.includes(i)),
+      },
     }));
 
-  // Append a missing side (maimai only), joining the row's cabinet id.
   const addSide = (game, row, side) =>
     setForm((f) => ({
       ...f,
@@ -216,12 +225,12 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
     try {
       const today = todaySG();
       const payload = {};
+
       for (const g of STATUS_GAMES) {
-        // Original cabs keyed by id|side, so edits/inserts/deletions anywhere
-        // in the row list still pair with the right stored row.
         const origByKey = new Map(
-          (arcade?.machineStatus?.[g]?.cabs ?? []).map((c) => [`${c.id}|${c.side ?? ""}`, c])
+          (arcade?.machineStatus?.[g]?.cabs ?? []).map((c) => [`${c.id}|${c.side ?? ""}`, c]),
         );
+
         const cabs = form[g].cabs
           .map((c) => {
             const next = {
@@ -231,8 +240,6 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
               note: c.note.trim(),
             };
             const orig = origByKey.get(`${next.id}|${next.side ?? ""}`);
-            // A cab that changed (or is new) is being reported now: stamp it
-            // with today's date unless the editor deliberately picked one.
             const changed =
               !orig ||
               next.id !== (orig.id ?? "") ||
@@ -240,18 +247,20 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
               next.status !== (orig.status ?? "unknown") ||
               next.note !== (orig.note ?? "");
             const datePicked = !!orig && c.reportedAt !== (orig.reportedAt ?? "");
-            return { ...next, reportedAt: changed && !datePicked ? today : c.reportedAt || null };
+            return {
+              ...next,
+              reportedAt: changed && !datePicked ? today : c.reportedAt || null,
+            };
           })
           .filter((c) => c.id);
+
         const version = form[g].version.trim();
         const notes = form[g].notes.trim();
-        // A game cleared to nothing has its entry deleted from the doc;
-        // surviving entries get asOf = save date.
+
         payload[g] =
-          cabs.length || version || notes
-            ? { version, notes, asOf: today, cabs }
-            : deleteField();
+          cabs.length || version || notes ? { version, notes, asOf: today, cabs } : deleteField();
       }
+
       await setDoc(doc(db, "arcades", arcade.id), { machineStatus: payload }, { merge: true });
       onDone();
     } catch (err) {
@@ -262,24 +271,46 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
   }
 
   return (
-    <form className="admin-form" onSubmit={handleSave}>
-      <div className="admin-form-head">
-        <h3>Status — {arcade.branch}</h3>
-        <button type="button" className="clear-btn" onClick={onCancel}>← Back to list</button>
+    <form className="admin-editor-card" onSubmit={handleSave}>
+      <div className="editor-head">
+        <h3>Machine status — {arcade.branch}</h3>
+        <button type="button" className="btn" onClick={onCancel}>
+          <IconArrowLeft size={15} />
+          Back
+        </button>
       </div>
 
       {STATUS_GAMES.map((g) => {
         const rows = rowsFromCabs(form[g].cabs);
         return (
-          <fieldset key={g} className="mse-game">
-            <legend>{GAME_LABELS[g]} · {rows.length} cabinets · {form[g].cabs.length} entries</legend>
-            <div className="mse-meta">
-              <label><span>Version</span>
-                <input value={form[g].version} onChange={setField(g, "version")} placeholder="1.65-A" /></label>
-              <label><span>Location notes</span>
-                <textarea rows={2} value={form[g].notes} onChange={setField(g, "notes")}
-                  placeholder="Fans installed, layout notes, …" /></label>
+          <fieldset key={g} className="editor-fieldset">
+            <legend>
+              {GAME_LABEL[g]} · {rows.length} cabinet{rows.length === 1 ? "" : "s"} ·{" "}
+              {form[g].cabs.length} entr{form[g].cabs.length === 1 ? "y" : "ies"}
+            </legend>
+
+            <div className="mse-meta-grid">
+              <label className="field-group">
+                <span>Version</span>
+                <input
+                  className="field-input mono"
+                  value={form[g].version}
+                  onChange={setField(g, "version")}
+                  placeholder="1.65-B"
+                />
+              </label>
+              <label className="field-group">
+                <span>Location notes</span>
+                <textarea
+                  className="field-textarea"
+                  rows={2}
+                  value={form[g].notes}
+                  onChange={setField(g, "notes")}
+                  placeholder="Fans installed, layout notes, maintenance cadence…"
+                />
+              </label>
             </div>
+
             {rows.length > 0 ? (
               <div className="mse-rows">
                 {rows.map((row) => (
@@ -294,22 +325,33 @@ export default function MachineStatusEditor({ arcade, onDone, onCancel }) {
                 ))}
               </div>
             ) : (
-              <p className="dim">No cabs recorded</p>
+              <p className="mse-stamp-note">No cabinets recorded yet.</p>
             )}
-            <div className="mse-actions">
-              <button type="button" className="clear-btn" onClick={() => addCab(g)}>+ Add cabinet</button>
+
+            <div>
+              <button type="button" className="btn btn-sm" onClick={() => addCab(g)}>
+                <IconPlus size={14} />
+                Add cabinet
+              </button>
             </div>
           </fieldset>
         );
       })}
 
-      <p className="dim-note">
-        Saving stamps “info as of” — and the reported date of cabs you changed — with today’s date (SG, UTC+8).
+      <p className="mse-stamp-note">
+        Saving automatically stamps “info as of” — and the reported date of changed cabinets — with
+        today&apos;s date in Singapore time (UTC+8).
       </p>
+
       {error && <p className="form-error">{error}</p>}
-      <div className="admin-actions">
-        <button type="submit" className="submit-btn" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-        <button type="button" className="clear-btn" onClick={onCancel}>Cancel</button>
+
+      <div className="editor-footer">
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy ? "Saving…" : "Save status"}
+        </button>
+        <button type="button" className="btn" onClick={onCancel} disabled={busy}>
+          Cancel
+        </button>
       </div>
     </form>
   );

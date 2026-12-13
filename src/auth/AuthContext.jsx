@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -8,49 +8,29 @@ import {
   onAuthStateChanged,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, updateDoc, onSnapshot } from "firebase/firestore";
-import { auth, db, firebaseReady } from "../firebase.js";
+import { auth, db, firebaseReady } from "../config/firebase.js";
 import { SITE_URL } from "../firebase-config.js";
-
-const AuthContext = createContext(null);
+import { AuthContext, friendlyAuthError } from "./useAuth.js";
 
 const ACTION_CODE_SETTINGS = { url: SITE_URL, handleCodeInApp: false };
 
-function friendlyAuthError(error) {
-  switch (error?.code) {
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-      return "Email or password is incorrect";
-    case "auth/email-already-in-use":
-      return "Email already registered";
-    case "auth/weak-password":
-      return "Password must be at least 6 characters";
-    case "auth/invalid-email":
-      return "Invalid email address";
-    case "auth/too-many-requests":
-      return "Too many attempts — try again later";
-    case "auth/network-request-failed":
-      return "Network error — check your connection";
-    default:
-      return error?.message?.replace("Firebase: ", "") || "Unknown error";
-  }
-}
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);        // Firebase Auth user
-  const [profile, setProfile] = useState(null);  // users/{uid} doc: { email, admin?, favorites }
+  const [user, setUser] = useState(null);
+  const [verified, setVerified] = useState(false);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(firebaseReady);
 
-  // Auth state + user profile document subscription
   useEffect(() => {
     if (!firebaseReady) return undefined;
     let unsubProfile = () => {};
+
     const unsubAuth = onAuthStateChanged(auth, (u) => {
       setUser(u);
+      setVerified(u?.emailVerified === true);
       setLoading(false);
       unsubProfile();
+
       if (u) {
-        // create profile doc on first login/registration, then subscribe live
         (async () => {
           const ref = doc(db, "users", u.uid);
           const snap = await getDoc(ref).catch(() => null);
@@ -61,12 +41,13 @@ export function AuthProvider({ children }) {
         unsubProfile = onSnapshot(
           doc(db, "users", u.uid),
           (d) => setProfile(d.exists() ? d.data() : null),
-          () => setProfile(null)
+          () => setProfile(null),
         );
       } else {
         setProfile(null);
       }
     });
+
     return () => {
       unsubAuth();
       unsubProfile();
@@ -89,12 +70,15 @@ export function AuthProvider({ children }) {
   }
 
   async function resendVerification() {
-    if (user) await sendEmailVerification(user, ACTION_CODE_SETTINGS);
+    if (auth?.currentUser) {
+      await sendEmailVerification(auth.currentUser, ACTION_CODE_SETTINGS);
+    }
   }
 
   async function refreshUser() {
-    if (user) await user.reload(); // picks up emailVerified after clicking the email link
-    setUser({ ...user });          // trigger re-render with fresh emailVerified
+    if (!auth?.currentUser) return;
+    await auth.currentUser.reload();
+    setVerified(auth.currentUser.emailVerified === true);
   }
 
   async function signOut() {
@@ -103,7 +87,6 @@ export function AuthProvider({ children }) {
 
   const favorites = Array.isArray(profile?.favorites) ? profile.favorites : [];
   const isAdmin = profile?.admin === true;
-  const verified = user?.emailVerified === true;
 
   async function toggleFavorite(arcadeId) {
     if (!user || !verified || !db) return;
@@ -133,10 +116,4 @@ export function AuthProvider({ children }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
-  return ctx;
 }

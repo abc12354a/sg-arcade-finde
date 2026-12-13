@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Design Tokens — SG Arcade Finder
+   "Transit-Map Precision meets Rhythm Arcade Craft"
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Surfaces */
+  --bg: #f4f6f9;
+  --bg-subtle: #ebeff5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #f8fafc;
+  --surface-glass: rgba(255, 255, 255, 0.84);
+
+  /* Ink */
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+
+  /* Borders */
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-subtle: rgba(15, 23, 42, 0.05);
+
+  /* Brand Accent (Electric Indigo) */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --accent-ring: rgba(79, 70, 229, 0.24);
+  --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #db2777 100%);
+
+  /* Semantic */
+  --ok: #16a34a;
+  --ok-soft: rgba(22, 163, 74, 0.1);
+  --minor: #d97706;
+  --minor-soft: rgba(217, 119, 6, 0.11);
+  --down: #dc2626;
+  --down-soft: rgba(220, 38, 38, 0.1);
+  --guest: #2563eb;
+  --guest-soft: rgba(37, 99, 235, 0.1);
+  --off: #64748b;
+  --off-soft: rgba(100, 116, 139, 0.12);
+  --unknown: #7c3aed;
+  --unknown-soft: rgba(124, 58, 237, 0.1);
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.09);
+  --warn-bg: #fffbeb;
+  --warn-text: #92400e;
+  --warn-border: #fcd34d;
+
+  /* Game Badge Accents */
+  --g-maimai-bg: #fff1f2;
+  --g-maimai-text: #be123c;
+  --g-maimai-border: rgba(225, 29, 72, 0.2);
+
+  --g-chunithm-bg: #eff6ff;
+  --g-chunithm-text: #1d4ed8;
+  --g-chunithm-border: rgba(37, 99, 235, 0.2);
+
+  --g-taiko-bg: #fff7ed;
+  --g-taiko-text: #c2410c;
+  --g-taiko-border: rgba(234, 88, 12, 0.2);
+
+  --g-sdvx-bg: #fdf4ff;
+  --g-sdvx-text: #a21caf;
+  --g-sdvx-border: rgba(192, 38, 211, 0.2);
+
+  --g-iidx-bg: #f0f9ff;
+  --g-iidx-text: #0369a1;
+  --g-iidx-border: rgba(2, 132, 199, 0.2);
+
+  --g-default-bg: #f1f5f9;
+  --g-default-text: #334155;
+  --g-default-border: rgba(15, 23, 42, 0.08);
+
+  --g-extra-bg: #fefce8;
+  --g-extra-text: #854d0e;
+  --g-extra-border: rgba(202, 138, 4, 0.22);
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+
+  /* Layout metrics */
+  --header-h: 58px;
+  --tabbar-h: 62px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration-mid: 220ms;
+}
+
+/* ==========================================================================
+   Dark Theme — Midnight Arcade Cabinet
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0e14;
+  --bg-subtle: #111622;
+  --surface: #141a26;
+  --surface-raised: #1a2233;
+  --surface-hover: #1e273b;
+  --surface-glass: rgba(16, 21, 32, 0.84);
+
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.045);
+
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-ring: rgba(129, 140, 248, 0.32);
+
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.14);
+  --minor: #fbbf24;
+  --minor-soft: rgba(251, 191, 36, 0.14);
+  --down: #f87171;
+  --down-soft: rgba(248, 113, 113, 0.15);
+  --guest: #60a5fa;
+  --guest-soft: rgba(96, 165, 250, 0.15);
+  --off: #94a3b8;
+  --off-soft: rgba(148, 163, 184, 0.14);
+  --unknown: #c084fc;
+  --unknown-soft: rgba(192, 132, 252, 0.15);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-text: #fcd34d;
+  --warn-border: rgba(245, 158, 11, 0.35);
+
+  --g-maimai-bg: rgba(244, 63, 94, 0.15);
+  --g-maimai-text: #fda4af;
+  --g-maimai-border: rgba(244, 63, 94, 0.28);
+
+  --g-chunithm-bg: rgba(59, 130, 246, 0.16);
+  --g-chunithm-text: #93c5fd;
+  --g-chunithm-border: rgba(59, 130, 246, 0.3);
+
+  --g-taiko-bg: rgba(249, 115, 22, 0.16);
+  --g-taiko-text: #fdba74;
+  --g-taiko-border: rgba(249, 115, 22, 0.28);
+
+  --g-sdvx-bg: rgba(217, 70, 239, 0.16);
+  --g-sdvx-text: #f0abfc;
+  --g-sdvx-border: rgba(217, 70, 239, 0.28);
+
+  --g-iidx-bg: rgba(14, 165, 233, 0.16);
+  --g-iidx-text: #7dd3fc;
+  --g-iidx-border: rgba(14, 165, 233, 0.28);
+
+  --g-default-bg: rgba(148, 163, 184, 0.12);
+  --g-default-text: #cbd5e1;
+  --g-default-border: rgba(255, 255, 255, 0.08);
+
+  --g-extra-bg: rgba(234, 179, 8, 0.14);
+  --g-extra-text: #fde047;
+  --g-extra-border: rgba(234, 179, 8, 0.26);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 48px -8px rgba(0, 0, 0, 0.7);
+}

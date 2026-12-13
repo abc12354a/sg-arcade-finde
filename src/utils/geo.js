@@ -14,3 +14,8 @@ export function formatDistance(meters) {
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1)} km`;
 }
+
+export function googleMapsUrl(arcade) {
+  const query = encodeURIComponent(`${arcade.name}, Singapore ${arcade.postal}`);
+  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+}

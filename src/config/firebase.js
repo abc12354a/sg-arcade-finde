@@ -1,10 +1,10 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig } from "../firebase-config.js";
 
-// False while the config in firebase-config.js is still a placeholder:
-// the site then runs in account-less mode on the bundled data snapshot.
+// False while firebase-config.js still contains a placeholder:
+// the site falls back to account-less mode using the bundled JSON snapshot.
 export const firebaseReady = !/^PASTE_HERE$/.test(firebaseConfig.apiKey);
 
 let app = null;
@@ -19,8 +19,7 @@ if (firebaseReady) {
 
 export { app, auth, db };
 
-// Stable document id from an arcade's name, e.g.
-// "Virtualand – Bugis+" -> "virtualand-bugis"
+// Stable document id from an arcade's name — must match scripts/lib.mjs slugify().
 export function slugify(name) {
   return String(name)
     .toLowerCase()
